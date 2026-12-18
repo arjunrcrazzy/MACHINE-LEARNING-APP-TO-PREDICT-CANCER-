@@ -5,56 +5,50 @@ from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, classification_report
 
-def create_model(data):
-
-   
-    X = data.drop(['diagnosis'], axis=1)
-    y = data['diagnosis']
-
-   
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y,
-        test_size=0.2,
-        random_state=42
-    )
-
-  
-    scaler = StandardScaler()
-
-    X_train = scaler.fit_transform(X_train)
-    X_test = scaler.transform(X_test)
-
-    
-    model = LogisticRegression(max_iter=1000)
-
-    model.fit(X_train, y_train)
-
-    print("Model trained successfully!")
-
-
-    y_pred = model.predict(X_test)
-    print('Accuracy of our model: ', accuracy_score(y_test, y_pred))
-    print("Classification report: \n", classification_report(y_test, y_pred))
-
-    return model, scaler
-
-
 def get_clean_data():
-    
     url = "https://archive.ics.uci.edu/ml/machine-learning-databases/breast-cancer-wisconsin/wdbc.data"
-    
-    columns = ['id', 'diagnosis'] + [f"{m}_{s}" for m in ['radius','texture','perimeter','area','smoothness','compactness','concavity','concave_points','symmetry','fractal_dimension'] for s in ['mean','se','worst']]
-    
+
+    # FIX: for s aadhyam, for m pinne - app il pole thanne
+    columns = ['id', 'diagnosis'] + [
+        f"{m}_{s}"
+        for s in ['mean', 'se', 'worst']
+        for m in ['radius', 'texture', 'perimeter', 'area', 'smoothness', 'compactness', 'concavity', 'concave_points', 'symmetry', 'fractal_dimension']
+    ]
+
     data = pd.read_csv(url, header=None, names=columns)
     print("Dataset loaded successfully!")
     print(data.head())
     print(data.shape)
 
     data = data.drop(['id', 'Unnamed: 32'], axis=1, errors='ignore')
-    data['diagnosis'] =  data['diagnosis'].map({ 'M':1, 'B':0 })
-
+    data['diagnosis'] = data['diagnosis'].map({'M': 1, 'B': 0})
 
     return data
+
+def create_model(data):
+    X = data.drop(['diagnosis'], axis=1)
+    y = data['diagnosis']
+
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y,
+        test_size=0.2,
+        random_state=42
+    )
+
+    scaler = StandardScaler()
+    X_train = scaler.fit_transform(X_train)
+    X_test = scaler.transform(X_test)
+
+    model = LogisticRegression(max_iter=1000)
+    model.fit(X_train, y_train)
+
+    print("Model trained successfully!")
+
+    y_pred = model.predict(X_test)
+    print('Accuracy of our model: ', accuracy_score(y_test, y_pred))
+    print("Classification report: \n", classification_report(y_test, y_pred))
+
+    return model, scaler
 
 def main():
     data = get_clean_data()
@@ -64,8 +58,8 @@ def main():
         pickle.dump(model, f)
     with open('model/scaler.pkl', 'wb') as f:
         pickle.dump(scaler, f)
-              
-   # test_model(model)
+
+    print("Model saved!")
 
 if __name__ == "__main__":
     main()
